@@ -1,60 +1,7 @@
-# Description
-An osu! Bongo Cat overlay with smooth paw movement and simple skinning ability, written in C++. Originally created by [HamishDuncanson](https://github.com/HamishDuncanson).
+很久没上GitHub了，没想到有这么多人star我的屎山代码，诚惶诚恐。
+Bongo Cat Mver已经很久没更新了，虽然口头上说是无良商家导致不想开发，但实际上有其他不方便说明的原因。
+最近有需要继续使用GitHub就回来看看，想了想还是把这个存储库封了吧，反正我也不会再动这里的文件了。
 
-You can find how to configure the application in our [wiki](https://github.com/kuroni/bongocat-osu/wiki/Settings).
+Bongo Cat Mver无非是一个有一定逻辑控制的图片播放器和Live2D播放器，没啥技术含量。要说它最有意义的地方，还是发现了“装饰性操作演示”这个市场吧（虽然好像过气了，笑）。其实我还想写很多内容，但是怕归档之后过几年再来看会想揍死自己就算了...
 
-Download the program [here](https://github.com/kuroni/bongocat-osu/releases).
-
-Hugs and kisses to [CSaratakij](https://github.com/CSaratakij) for creating the Linux port for this project!
-
-Any suggestion and/or collaboration, especially that relating to sprites, is welcomed! Thank you!
-
-[Original post](https://www.reddit.com/r/osugame/comments/9hrkte/i_know_bongo_cat_is_getting_old_but_heres_a_nicer/) by [Kuvster](https://github.com/Kuvster).
-
-## Further information
-In order to play with fullscreen on Windows 10, run both osu! and this application in Windows 7 compability mode.
-
-Press Ctrl + R to reload configuration and images (will only reload configurations when the window is focused).
-
-Supported operating system:
-* Windows
-* Linux (tested with Arch Linux with WINE Staging 5). Note: You **must** use WINE Staging, because for whatever reason on stable WINE bongocat-osu doesn't register keyboard input from other windows.
-
-_Notice_: If you're using WINE on Linux, make sure that osu! and this application run in the same `WINEPREFIX`.
-
-## For developers
-This project uses [SFML](https://www.sfml-dev.org/index.php) and [JsonCpp](https://github.com/open-source-parsers/jsoncpp). JsonCpp libraries are directly included in the source using the provided `amalgamation.py` from the developers.
-
-### Libraries and dependency
-
-#### Windows and MinGW
-To build the source, download the SFML libraries [here](https://www.sfml-dev.org/index.php), copy `Makefile.windows` to `Makefile`, then replace *`<SFML-folder>`* in `Makefile` with the desired folder.
-
-#### Linux
-You need to have these dependencies installed. Check with your package manager for the exact name of these dependencies on your distro:
-- g++
-- libxdo
-- sdl2
-- sfml
-- x11
-- xrandr
-
-Then, copy `Makefile.linux` to `Makefile`.
-
-### Building and testing
-To build, run this command from the base directory:
-
-```sh
-make
-```
-
-To test the program, run this from the base directory:
-
-```sh
-make test
-```
-
-Alternatively, you can copy the newly-compiled `bin/bongo.exe` or `bin/bongo` into the base directory and execute it.
-
-If you have troubles compiling, it can be due to version mismatch between your compiler and SFML. See [#43](https://github.com/kuroni/bongocat-osu/issues/43) for more information.
-
+我没有停止猫猫软件的开发，这两年我在进行CatTuber的开发工作。https://store.steampowered.com/app/1337970
