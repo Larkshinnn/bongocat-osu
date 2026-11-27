@@ -21,7 +21,8 @@ mkdir -p third_party/src
 cd third_party/src
 if [ ! -d "SFML-$VERSION" ]; then
   curl -fsSL -o "sfml-$VERSION.tar.gz" "https://github.com/SFML/SFML/archive/refs/tags/$VERSION.tar.gz"
-  tar xzf "sfml-$VERSION.tar.gz"
+  # the macOS / iOS frameworks contain symlinks that tar cannot create on Windows; not needed here
+  tar xzf "sfml-$VERSION.tar.gz" --exclude='SFML-*/extlibs/libs-osx' --exclude='SFML-*/extlibs/libs-ios'
 fi
 # system dependencies (freetype, openal, flac, vorbis from MSYS2) instead of SFML's bundled
 # prebuilt ones, which target an older MinGW runtime
