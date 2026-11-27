@@ -1,6 +1,8 @@
 #include "header.hpp"
 #include "catfunc.h"
 #include "SFML/Graphics/Texture.hpp"
+#include "key_bubble.h"
+#include "character.h"
 
 namespace keyboard
 {
@@ -46,6 +48,18 @@ namespace keyboard
 		stopsound_value=data::cfg["decoration"]["soundClear"];
 
 
+		// a character pack (characters/<name>/) replaces the img/keyboard images; sounds still come from the config
+		const bool pack = character::load(data::cfg["keyboard"]["character"].asString());
+		if (pack)
+		{
+			// released by clearmemory(), so they must not keep pointing at freed lists
+			keyboard_key_list = NULL; keyboard_sprite_list = NULL;
+			righthand_key_list = NULL; righthand_sprite_list = NULL; righthand_time_list = NULL;
+			lefthand_key_list = NULL; lefthand_sprite_list = NULL; lefthand_time_list = NULL;
+			face_key_list = NULL; face_sprite_list = NULL; face_state_list = NULL;
+		}
+		else
+		{
 		//读取键盘按键
 		keyboard_key_list = read_key_from_cfg("keyboard", "keyboard");
 		//读取键盘图片
@@ -71,6 +85,7 @@ namespace keyboard
 		face_sprite_list= read_img("keyboard", "face");
 		//创建表情状态链表
 		face_state_list = creat_statelist("keyboard", "face");
+		}
 
 		//读取音频按键
 		sound_key_list= read_key_from_cfg("keyboard", "sounds");
@@ -91,18 +106,23 @@ namespace keyboard
 
 
 
+		if (!pack)
+		{
 		//设置左右手静止动作
 		left_up.setTexture(data::load_texture("img/keyboard/lefthand/leftup.png"));
 		right_up.setTexture(data::load_texture("img/keyboard/righthand/rightup.png"));
 
 		bg.setTexture(data::load_texture("img/keyboard/bg.png"));
+		}
+
+		key_bubble::init();
 
 		return true;
 	}
 
 	void draw()
 	{
-		window.draw(bg);
+		if (!character::active()) window.draw(bg);
 
 		//根据音频播放模式来播放音频
 		if (is_soundkeep)
@@ -134,6 +154,13 @@ namespace keyboard
 
 
 
+		// a character pack draws itself; the img/keyboard parts below are the classic layout
+		if (character::active())
+		{
+			character::draw();
+			return;
+		}
+
 		//监测并绘制键盘
 		drawkeyboard(keyboard_key_list, keyboard_sprite_list);
 		//监测并绘制右手
@@ -164,6 +191,7 @@ namespace keyboard
 		else 
 			//以按键特效同样的方式绘制表情
 			drawkeyboard(face_key_list, face_sprite_list);
+
 	}
 }; // namespace keyboard
 

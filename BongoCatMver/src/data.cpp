@@ -35,6 +35,15 @@ void create_config()
         "mouse_force_move":false,
         "desktop_pet":false
 	},
+    "transform":{"flip_h":false, "flip_v":false, "rotation":0, "scale":100, "offset":[0,0], "rotate_step":15},
+    "hotkeys":{
+        "flip_h":[17,18,72],
+        "flip_v":[17,18,86],
+        "rotate_left":[17,18,188],
+        "rotate_right":[17,18,190],
+        "reset":[17,18,48],
+        "settings":[17,18,83]
+    },
     "workarea":{
         "workarea":false,
         "top_left":[0,0],
@@ -51,6 +60,8 @@ void create_config()
         "sounds":[[90],[88],[188],[190]]
 	},
 	"keyboard":{
+		"character":"",
+		"bubble":{"enable":true, "x":240, "y":12, "tail_x":240, "tail_y":100, "font_size":30, "timeout_ms":2500, "max_chars":24, "hold_ms":200},
 		"keyboard":[[90], [88], [188], [190]],
 		"lefthand":[[87],[65],[83],[68]],
 		"righthand":[[17,40],[17,37],[17,39],[17,38]],

@@ -2,6 +2,7 @@
 #include <resource.h>
 #include "catmain.h"
 #include "catfunc.h"
+#include "settings_window.h"
 #ifndef IDI_ICON2
 #define IDI_ICON2 101
 #endif
@@ -83,6 +84,10 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
     //WaitForSingleObject(handle_loadfile_thread, INFINITE);
 
     //定时向窗口发送信息防止未响应
+    // "BongoCatMver.exe --settings" opens the settings window right away
+    if (lpCmdLine && strstr(lpCmdLine, "--settings"))
+        settings::open();
+
     static sf::Clock msgtimer;//定时器
     msgtimer.restart();//重置时钟
 
@@ -185,35 +190,21 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
                 //如果按下ctrl+r，则重新加载config并重新设置窗口
                 if (event.key.code == sf::Keyboard::R && event.key.control)
                 {
-                    if (!is_reload) {
-                        clearmemory();
-                        while (!data::init());
-                        setWindow();
-                        switch (data::cfg["mode"].asInt())
-                        {
-                        case 1:
-                            standard::init();
-                            break;
-                        case 2:
-                            keyboard::init();
-                            break;
-#ifndef CAT_NO_LIVE2D
-                        case 98:
-                            live2d_98::init();
-                            break;
-#endif // CAT_NO_LIVE2D
-                        default:
-                            break;
-                        }
-                    }
+                    if (!is_reload)
+                        reloadCat();
                     is_reload = true;
                 }
                 //如果按下ctrl+shift+S，则打开UI页面
                 else if (event.key.code == sf::Keyboard::S && event.key.control && event.key.shift && is_UIThread_on == false && is_reload == false)
                 {
-                    On_Start_UI();
+                    settings::open();
                     is_reload = true;
                 }
+                break;
+            case sf::Event::MouseButtonPressed:
+                // right click opens the settings (in desktop pet mode right-drag resizes instead)
+                if (event.mouseButton.button == sf::Mouse::Right && !data::cfg["decoration"]["desktop_pet"].asBool())
+                    settings::open();
                 break;
             case sf::Event::Resized:
                 //非桌宠模式的情况下用这个方式固定窗口比例
@@ -235,6 +226,11 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 
 
 
+
+        // global transform shortcuts, delayed config save, character switch from the settings window
+        settings::tick();
+        if (settings::take_reload())
+            reloadCat();
 
         //图形绘制
 

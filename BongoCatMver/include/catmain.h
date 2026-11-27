@@ -13,6 +13,8 @@
 #include"LAppPal.hpp"
 #endif // CAT_NO_LIVE2D
 #include <tchar.h>
+#include "character.h"
+#include "key_bubble.h"
 
 
 #ifndef CAT_NO_LIVE2D
@@ -294,7 +296,8 @@ namespace cat_main
 				sf::Color(
 					data::cfg["decoration"]["rgb"][0].asInt(),
 					data::cfg["decoration"]["rgb"][1].asInt(),
-					data::cfg["decoration"]["rgb"][2].asInt()
+					data::cfg["decoration"]["rgb"][2].asInt(),
+					0
 				)
 			);
 	}
@@ -303,7 +306,11 @@ namespace cat_main
 	//根据模式值来绘制猫咪
 	void drawCat(int mode)
 	{
-
+		// the character is drawn through a view carrying config "transform" (flip / rotate / scale /
+		// move); the speech bubble and messages after it use the default view, so they stay put
+		const sf::View plain = window.getDefaultView();
+		const bool pack = mode == KEYBOARD && character::active();
+		window.setView(character::view(pack ? character::pivot() : plain.getCenter()));
 		switch (mode)
 		{
 		case STANDARD:
@@ -318,9 +325,11 @@ namespace cat_main
 			break;
 #endif // CAT_NO_LIVE2D
 		default:
+			window.setView(plain);
 			return;
 		}
-		//桌宠模式下根据情况锁定与解锁猫咪
+		window.setView(plain);
+		if (mode == KEYBOARD) key_bubble::draw();
 		lockCat();
 
 		//桌宠模式下对猫咪进行移动和大小的改变
@@ -640,6 +649,29 @@ namespace cat_main
 		}
 	}
 
+	// Re-read config.json and restart the current mode (Ctrl+R, settings window, UI process).
+	void reloadCat()
+	{
+		clearmemory();
+		while (!data::init());
+		setWindow();
+		switch (data::cfg["mode"].asInt())
+		{
+		case STANDARD:
+			standard::init();
+			break;
+		case KEYBOARD:
+			keyboard::init();
+			break;
+#ifndef CAT_NO_LIVE2D
+		case LIVE2D:
+			live2d_98::init();
+			break;
+#endif // CAT_NO_LIVE2D
+		default:
+			break;
+		}
+	}
 }//namespace cat_main
 
 

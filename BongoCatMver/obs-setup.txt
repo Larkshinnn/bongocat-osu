@@ -1,0 +1,38 @@
+Bongo Cat Mver (whale girl) sebagai overlay OBS
+================================================
+
+Jalankan BongoCatMver.exe dulu, lalu pilih SALAH SATU cara di bawah.
+
+Cara 1 (disarankan): Game Capture, transparan langsung
+------------------------------------------------------
+1. OBS > Sources > + > Game Capture.
+2. Mode: "Capture specific window".
+3. Window: "[BongoCatMver.exe]: Bongo Cat Mver v0.1.4".
+4. Centang "Allow Transparency".
+Latar hijau hilang dengan sendirinya dan tepi gambar tetap halus.
+Kalau hasilnya hitam/kosong, pakai Cara 2.
+
+Cara 2: Window Capture + Color Key
+----------------------------------
+1. OBS > Sources > + > Window Capture.
+2. Window: "[BongoCatMver.exe]: Bongo Cat Mver v0.1.4".
+   Capture Method: "Windows 10 (1903 and up)".
+   Hilangkan centang "Capture Cursor".
+3. Klik kanan source > Filters > Effect Filters > + > Color Key.
+   Key Color Type: Green (warna latar = #00FF00).
+   Naikkan "Similarity" sedikit (mis. 80-150) kalau masih ada pinggiran hijau.
+
+Catatan
+-------
+- Di layar biasa jendelanya memang terlihat hijau; transparannya hanya di OBS.
+- Jendela bisa diperbesar/diperkecil; perbandingannya tetap.
+- Warna latar bisa diganti di config.json: "decoration" > "rgb".
+- Bubble: config.json > "keyboard" > "bubble"
+    x, y            posisi tengah-atas bubble
+    tail_x, tail_y  ujung ekor bubble
+    font_size       ukuran huruf
+    timeout_ms      bubble hilang setelah sekian milidetik tanpa tombol
+    max_chars       panjang teks maksimum (sisanya dipotong dari depan)
+    enable          false untuk mematikan bubble
+- config.json di folder build ditimpa setiap kali build; ubah config.mode2.json
+  di folder sumber kalau perubahannya mau permanen.

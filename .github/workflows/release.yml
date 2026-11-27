@@ -1,0 +1,104 @@
+# Builds Bongo Cat Mver (mode 1 + mode 2, no Live2D) on Windows and publishes it as a
+# GitHub Release with a ready-to-run zip.
+#
+#   push to master       -> build + new release v<VERSION_BASE>.<run number> (marked "Latest")
+#   pull request         -> build only; the zip is attached to the workflow run as an artifact
+#   Actions > Run workflow -> same as a push (manual release)
+#
+# Commits that only touch docs (*.md) or the old, unused WPF UI do not make a release.
+name: Build & Release
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - '**.md'
+      - 'BongoCatMverUI/**'
+      - 'CatUILauncher/**'
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create tags and releases
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERSION_BASE: "1.0"   # bump for a new major/minor line; the last number is the run number
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+        working-directory: BongoCatMver
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-freetype
+            mingw-w64-ucrt-x86_64-openal
+            mingw-w64-ucrt-x86_64-flac
+            mingw-w64-ucrt-x86_64-libvorbis
+            mingw-w64-ucrt-x86_64-libogg
+            zip
+
+      # MSYS2 ships SFML 3 now; the app needs SFML 2, built once from source and cached
+      - name: Cache SFML 2
+        uses: actions/cache@v4
+        with:
+          path: BongoCatMver/third_party/sfml-2.6.2
+          key: sfml-2.6.2-ucrt64-${{ hashFiles('BongoCatMver/tools/build-sfml2.sh') }}
+
+      - name: Build SFML 2
+        run: bash tools/build-sfml2.sh
+
+      - name: Build Bongo Cat Mver
+        run: bash build-mode2.sh
+
+      - name: Package
+        id: pkg
+        env:
+          VERSION: ${{ env.VERSION_BASE }}.${{ github.run_number }}
+        run: |
+          name="BongoCatMver-v${VERSION}-windows-x64"
+          rm -rf ../dist && mkdir -p ../dist/BongoCatMver
+          cp -r build/. ../dist/BongoCatMver/
+          rm -rf ../dist/BongoCatMver/obj
+          cp ../LICENSE ../README.md ../dist/BongoCatMver/
+          (cd ../dist && zip -r -q -9 "$name.zip" BongoCatMver)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "zip=dist/$name.zip" >> "$GITHUB_OUTPUT"
+          ls -la ../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BongoCatMver-v${{ steps.pkg.outputs.version }}-windows-x64
+          path: dist/BongoCatMver
+
+      - name: Publish release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.pkg.outputs.version }}
+          name: Bongo Cat Mver v${{ steps.pkg.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          generate_release_notes: true
+          files: ${{ steps.pkg.outputs.zip }}
+          body: |
+            **Cara pakai:** download `BongoCatMver-v${{ steps.pkg.outputs.version }}-windows-x64.zip` di bagian *Assets*,
+            extract ke satu folder, lalu jalankan `BongoCatMver.exe`. Tidak perlu install apa pun (Windows 10/11, 64-bit).
+
+            Settings: `Ctrl+Alt+S` atau klik kanan di jendela karakter. Panduan OBS ada di `obs-setup.txt`.

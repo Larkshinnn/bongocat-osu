@@ -1,0 +1,3 @@
+// Resources for the MinGW build (build-mode2.sh): window icon and the common controls manifest.
+101 ICON "bongocat_mver256.ico"
+1 24 "app.manifest"
